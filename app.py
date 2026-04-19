@@ -20,9 +20,7 @@ st.set_page_config(
 )
 
 APP_TITLE = "Maritime Inventory Routing Optimizer"
-APP_SUBTITLE = (
-    "Simple decision support dashboard for route planning, plant monitoring, and cost analysis"
-)
+APP_SUBTITLE = "Simple decision support dashboard for route planning, plant monitoring, and cost analysis"
 
 FIXED_SCENARIO = {
     "depot": {"name": "Istanbul Depot", "lat": 41.0082, "lon": 28.9784},
@@ -53,32 +51,55 @@ IGNORED_ROUTE_LABELS = {"Depot", "End of service", "Depot (return)"}
 # Styling
 # -----------------------------------------------------------------------------
 
+
 def inject_custom_css() -> None:
     st.markdown(
         """
         <style>
-        .stApp {
-            background: #eef3f8;
-            color: #0f172a;
+        :root {
+            --bg: #eef4fb;
+            --panel: #ffffff;
+            --panel-soft: #f8fbff;
+            --border: #d6e0ec;
+            --text: #0f172a;
+            --muted: #64748b;
+            --blue: #2563eb;
+            --teal: #0f766e;
+            --red: #ef4444;
+            --amber: #f59e0b;
+            --sidebar1: #0b1220;
+            --sidebar2: #111827;
         }
-        [data-testid="stAppViewContainer"] {
-            background: #eef3f8;
+
+        .stApp,
+        [data-testid="stAppViewContainer"],
+        [data-testid="stAppViewContainer"] > .main {
+            background: var(--bg) !important;
+            color: var(--text) !important;
         }
+
         .block-container {
-            padding-top: 1.25rem;
+            padding-top: 1.2rem;
             padding-bottom: 2rem;
         }
 
-        /* Sidebar */
         [data-testid="stSidebar"] {
-            background: linear-gradient(180deg, #0b1220 0%, #111827 100%);
-            border-right: 1px solid rgba(148, 163, 184, 0.15);
+            background: linear-gradient(180deg, var(--sidebar1) 0%, var(--sidebar2) 100%) !important;
+            border-right: 1px solid rgba(255,255,255,0.08);
         }
         [data-testid="stSidebar"] * {
             color: #f8fafc !important;
         }
+        [data-testid="stSidebar"] [data-testid="stMetric"] {
+            background: rgba(255,255,255,0.08) !important;
+            border: 1px solid rgba(255,255,255,0.08) !important;
+            box-shadow: none !important;
+        }
+        [data-testid="stSidebar"] [data-testid="stMetricLabel"],
+        [data-testid="stSidebar"] [data-testid="stMetricValue"] {
+            color: #ffffff !important;
+        }
 
-        /* Strong readable text in main area, including dark theme */
         [data-testid="stAppViewContainer"] h1,
         [data-testid="stAppViewContainer"] h2,
         [data-testid="stAppViewContainer"] h3,
@@ -90,24 +111,21 @@ def inject_custom_css() -> None:
         [data-testid="stAppViewContainer"] label,
         [data-testid="stAppViewContainer"] span,
         [data-testid="stAppViewContainer"] div,
-        [data-testid="stAppViewContainer"] small {
-            color: #0f172a;
+        [data-testid="stAppViewContainer"] small,
+        [data-testid="stAppViewContainer"] .stMarkdown,
+        [data-testid="stAppViewContainer"] .stCaption {
+            color: var(--text) !important;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #0f766e 0%, #2563eb 55%, #7c3aed 100%);
+            padding: 1.45rem 1.55rem;
+            border-radius: 24px;
+            box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14);
+            margin-bottom: 1rem;
         }
         .hero, .hero * {
             color: #ffffff !important;
-        }
-        [data-testid="stSidebar"] .stMetric label,
-        [data-testid="stSidebar"] .stMetric div {
-            color: #f8fafc !important;
-        }
-
-        /* Panels */
-        .hero {
-            background: linear-gradient(135deg, #0f766e 0%, #2563eb 55%, #7c3aed 100%);
-            padding: 1.4rem 1.5rem;
-            border-radius: 24px;
-            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
-            margin-bottom: 1rem;
         }
         .hero h1 {
             margin: 0;
@@ -119,33 +137,33 @@ def inject_custom_css() -> None:
             opacity: 0.95;
             font-size: 1rem;
         }
+
         .quick-card {
             border-radius: 22px;
             padding: 1rem 1.1rem;
             color: white;
-            min-height: 128px;
-            box-shadow: 0 14px 28px rgba(15, 23, 42, 0.08);
-            margin-bottom: 0.75rem;
+            min-height: 126px;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.10);
+            margin-bottom: 0.8rem;
+        }
+        .quick-card * {
+            color: #ffffff !important;
         }
         .quick-card h4 {
             margin: 0;
-            font-size: 0.9rem;
-            font-weight: 600;
-            opacity: 0.92;
-            color: white !important;
+            font-size: 0.92rem;
+            font-weight: 700;
         }
         .quick-card .value {
-            margin-top: 0.45rem;
-            font-size: 1.8rem;
+            margin-top: 0.5rem;
+            font-size: 1.85rem;
             font-weight: 800;
-            line-height: 1.1;
-            color: white !important;
+            line-height: 1.05;
         }
         .quick-card .note {
             margin-top: 0.35rem;
-            font-size: 0.9rem;
-            opacity: 0.92;
-            color: white !important;
+            font-size: 0.92rem;
+            opacity: 0.95;
         }
         .teal { background: linear-gradient(135deg, #0f766e, #14b8a6); }
         .blue { background: linear-gradient(135deg, #1d4ed8, #60a5fa); }
@@ -153,40 +171,42 @@ def inject_custom_css() -> None:
         .orange { background: linear-gradient(135deg, #ea580c, #fb923c); }
 
         .help-box {
-            background: #ffffff;
+            background: var(--panel);
+            border: 1px solid var(--border);
             border-left: 6px solid #14b8a6;
             border-radius: 18px;
             padding: 1rem 1.1rem;
-            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.05);
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
             margin-bottom: 1rem;
         }
         .mini-title {
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: #64748b !important;
-            font-weight: 700;
-            margin-bottom: 0.25rem;
+            letter-spacing: 0.09em;
+            color: var(--muted) !important;
+            font-weight: 800;
+            margin-bottom: 0.28rem;
         }
         .nav-note {
-            font-size: 0.85rem;
-            color: #cbd5e1 !important;
+            font-size: 0.88rem;
+            color: #d9e2ef !important;
             line-height: 1.45;
         }
+
         .route-band {
-            background: #ffffff;
-            border: 1px solid #dbe4ef;
+            background: var(--panel);
+            border: 1px solid var(--border);
             border-radius: 18px;
-            padding: 0.8rem 0.95rem;
-            margin: 0.5rem 0 1rem 0;
+            padding: 0.9rem 1rem;
+            margin-bottom: 1rem;
             box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
         }
         .route-band-title {
             font-size: 0.78rem;
             font-weight: 800;
-            color: #475569 !important;
             text-transform: uppercase;
-            letter-spacing: 0.08em;
+            letter-spacing: 0.09em;
+            color: var(--muted) !important;
             margin-bottom: 0.45rem;
         }
         .route-flow {
@@ -203,7 +223,7 @@ def inject_custom_css() -> None:
             border: 1px solid #bfdbfe;
             color: #1e3a8a !important;
             border-radius: 999px;
-            padding: 0.38rem 0.7rem;
+            padding: 0.38rem 0.72rem;
             font-size: 0.92rem;
             font-weight: 700;
         }
@@ -230,75 +250,78 @@ def inject_custom_css() -> None:
             font-weight: 800;
         }
         .route-arrow {
-            color: #64748b !important;
+            color: var(--muted) !important;
             font-weight: 900;
+            font-size: 1rem;
         }
 
-        /* Widgets */
+        [data-testid="stMetric"] {
+            background: var(--panel) !important;
+            border: 1px solid var(--border) !important;
+            padding: 0.8rem !important;
+            border-radius: 18px !important;
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.04);
+        }
+        [data-testid="stMetricLabel"],
+        [data-testid="stMetricValue"] {
+            color: var(--text) !important;
+        }
+
+        .stTabs [data-baseweb="tab-list"] {
+            gap: 0.45rem;
+        }
+        .stTabs [data-baseweb="tab"] {
+            background: var(--panel) !important;
+            border: 1px solid var(--border) !important;
+            border-bottom: none !important;
+            border-radius: 12px 12px 0 0 !important;
+            color: var(--text) !important;
+            padding: 0.55rem 1rem !important;
+        }
+
         .stButton > button,
         .stDownloadButton > button {
-            border-radius: 14px;
-            border: 0;
-            min-height: 2.9rem;
-            font-weight: 700;
-            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.12);
+            border-radius: 14px !important;
+            min-height: 2.95rem !important;
+            font-weight: 700 !important;
+            border: 1px solid #0f172a !important;
+            background: #0f172a !important;
+            color: #ffffff !important;
+            box-shadow: 0 10px 20px rgba(15, 23, 42, 0.10) !important;
         }
+        .stButton > button[kind="primary"] {
+            background: #2563eb !important;
+            border-color: #2563eb !important;
+            color: #ffffff !important;
+        }
+
         div[data-baseweb="input"],
         div[data-baseweb="base-input"] {
             background: #ffffff !important;
             border-radius: 12px !important;
+            border: 1px solid #cbd5e1 !important;
         }
         input {
-            color: #0f172a !important;
-            -webkit-text-fill-color: #0f172a !important;
+            color: var(--text) !important;
+            -webkit-text-fill-color: var(--text) !important;
         }
+
         [data-testid="stWidgetLabel"] *,
-        [data-testid="stMarkdownContainer"] * {
-            color: inherit !important;
-        }
-        .stToggle label,
-        .stCheckbox label,
-        .stRadio label,
-        .stNumberInput label,
-        .stSelectbox label,
-        .stTextInput label {
-            color: #0f172a !important;
+        [data-testid="stNumberInput"] label,
+        [data-testid="stSelectbox"] label,
+        [data-testid="stTextInput"] label,
+        [data-testid="stMultiSelect"] label,
+        [data-testid="stCheckbox"] label,
+        [data-testid="stToggle"] label {
+            color: var(--text) !important;
             font-weight: 600;
         }
-        [data-testid="stMetric"] {
-            background: #ffffff;
-            border: 1px solid #dbe4ef;
-            padding: 0.8rem;
-            border-radius: 18px;
-            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.04);
-        }
-        [data-testid="stMetricLabel"],
-        [data-testid="stMetricValue"],
-        [data-testid="stMetricDelta"] {
-            color: #0f172a !important;
-        }
-        .stTabs [data-baseweb="tab-list"] {
-            gap: 0.4rem;
-        }
-        .stTabs [data-baseweb="tab"] {
-            background: #ffffff;
-            border-radius: 12px 12px 0 0;
-            padding: 0.55rem 1rem;
-            border: 1px solid #dbe4ef;
-            border-bottom: 0;
-        }
-        .stTabs [aria-selected="true"] {
-            background: #eff6ff !important;
-            border-color: #93c5fd !important;
-        }
-        .stDataFrame, div[data-testid="stDataFrame"] {
-            background: #ffffff;
-            border-radius: 16px;
-        }
-        div[data-testid="stExpander"] {
-            background: #ffffff;
-            border-radius: 16px;
-            border: 1px solid #dbe4ef;
+
+        .stDataFrame, .stTable {
+            border-radius: 16px !important;
+            overflow: hidden !important;
+            border: 1px solid var(--border) !important;
+            background: var(--panel) !important;
         }
         </style>
         """,
@@ -312,6 +335,7 @@ inject_custom_css()
 # -----------------------------------------------------------------------------
 # Utility functions
 # -----------------------------------------------------------------------------
+
 
 def haversine_nm(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     r = 3440.065
@@ -330,20 +354,17 @@ def compute_distance_matrix(depot_lat: float, depot_lon: float, plant_rows: List
     for i in range(n + 1):
         for j in range(n + 1):
             if i != j:
-                dist[i][j] = round(
-                    haversine_nm(points[i][0], points[i][1], points[j][0], points[j][1]),
-                    1,
-                )
+                dist[i][j] = round(haversine_nm(points[i][0], points[i][1], points[j][0], points[j][1]), 1)
     return dist
 
 
 def make_active_plant_rows() -> List[Dict]:
-    rows = []
-    for i, item in enumerate(st.session_state.fixed_plants):
+    rows: List[Dict] = []
+    for idx, item in enumerate(st.session_state.fixed_plants):
         if item["enabled"]:
             rows.append(
                 {
-                    "id": i + 1,
+                    "id": idx + 1,
                     "name": item["name"],
                     "lat": float(item["lat"]),
                     "lon": float(item["lon"]),
@@ -357,16 +378,7 @@ def make_active_plant_rows() -> List[Dict]:
 
 
 def make_plants(rows: List[Dict]) -> List[Plant]:
-    return [
-        Plant(
-            name=row["name"],
-            cap=row["cap"],
-            init_stock=row["init_stock"],
-            cons_rate=row["cons_rate"],
-            deadline=row["deadline"],
-        )
-        for row in rows
-    ]
+    return [Plant(name=r["name"], cap=r["cap"], init_stock=r["init_stock"], cons_rate=r["cons_rate"], deadline=r["deadline"]) for r in rows]
 
 
 def build_bundle(result: Dict) -> bytes:
@@ -417,64 +429,87 @@ def status_badge(value: bool) -> str:
     return "Active" if value else "Off"
 
 
-def build_map_view(active_rows: List[Dict], depot: Dict) -> Tuple[Dict, float]:
-    points = [(depot["lat"], depot["lon"]) ] + [(row["lat"], row["lon"]) for row in active_rows]
-    latitudes = [lat for lat, _ in points]
-    longitudes = [lon for _, lon in points]
-    center = {"lat": sum(latitudes) / len(latitudes), "lon": sum(longitudes) / len(longitudes)}
+def route_steps(route_labels: List[str]) -> List[Tuple[str, str, int | None]]:
+    steps: List[Tuple[str, str, int | None]] = [("Depot", "start", None)]
+    order = 1
+    for label in route_labels:
+        if label == "Depot":
+            continue
+        if label in IGNORED_ROUTE_LABELS:
+            steps.append((label, "end", None))
+        else:
+            steps.append((label, "visit", order))
+            order += 1
+    return steps
 
-    lat_span = max(latitudes) - min(latitudes) if len(latitudes) > 1 else 0.0
-    lon_span = max(longitudes) - min(longitudes) if len(longitudes) > 1 else 0.0
-    span = max(lat_span, lon_span)
-    if span <= 1:
-        zoom = 7.2
-    elif span <= 3:
-        zoom = 6.0
-    elif span <= 6:
-        zoom = 5.2
-    elif span <= 12:
-        zoom = 4.6
-    elif span <= 20:
-        zoom = 3.8
+
+def render_route_band(route_labels: List[str]) -> None:
+    steps = route_steps(route_labels)
+    html_parts = ['<div class="route-band"><div class="route-band-title">Route order</div><div class="route-flow">']
+    for idx, (label, kind, number) in enumerate(steps):
+        extra_class = " start" if kind == "start" else " end" if kind == "end" else ""
+        prefix = f'<span class="route-num">{number}</span>' if number is not None else ""
+        html_parts.append(f'<span class="route-chip{extra_class}">{prefix}{label}</span>')
+        if idx < len(steps) - 1:
+            html_parts.append('<span class="route-arrow">→</span>')
+    html_parts.append("</div></div>")
+    st.markdown("".join(html_parts), unsafe_allow_html=True)
+
+
+def map_view(points: List[Tuple[float, float]]) -> Tuple[float, float, float]:
+    lats = [p[0] for p in points]
+    lons = [p[1] for p in points]
+    center_lat = sum(lats) / len(lats)
+    center_lon = sum(lons) / len(lons)
+    span = max(max(lats) - min(lats), max(lons) - min(lons))
+    if span > 25:
+        zoom = 1.7
+    elif span > 15:
+        zoom = 2.3
+    elif span > 10:
+        zoom = 3.0
+    elif span > 6:
+        zoom = 3.7
+    elif span > 3:
+        zoom = 4.4
     else:
-        zoom = 2.6
-    return center, zoom
+        zoom = 5.2
+    return center_lat, center_lon, zoom
 
 
-def colorize_figure(fig: go.Figure) -> None:
-    fig.update_layout(
-        paper_bgcolor="#ffffff",
-        plot_bgcolor="#ffffff",
-        font=dict(color="#0f172a", size=13),
-        title_font=dict(size=18, color="#0f172a"),
-        legend=dict(bgcolor="rgba(255,255,255,0.88)", bordercolor="#dbe4ef", borderwidth=1),
-        margin=dict(l=10, r=10, t=50, b=10),
-    )
-    fig.update_xaxes(showgrid=True, gridcolor="#e2e8f0", zeroline=False)
-    fig.update_yaxes(showgrid=True, gridcolor="#e2e8f0", zeroline=False)
-
-
-def render_route_highlight(result: Dict) -> None:
-    route_steps = [label for label in result["route_labels"] if label not in IGNORED_ROUTE_LABELS]
-    chips = ['<span class="route-chip start">Depot</span>']
-    for idx, name in enumerate(route_steps, start=1):
-        chips.append('<span class="route-arrow">→</span>')
-        chips.append(
-            f'<span class="route-chip"><span class="route-num">{idx}</span>{name}</span>'
+def add_numbered_markers(
+    fig: go.Figure,
+    lats: List[float],
+    lons: List[float],
+    numbers: List[str],
+    hover_texts: List[str],
+    name: str,
+    marker_color: str,
+    marker_size: int,
+    text_color: str = "#ffffff",
+) -> None:
+    fig.add_trace(
+        go.Scattermapbox(
+            lat=lats,
+            lon=lons,
+            mode="markers",
+            marker=dict(size=marker_size, color=marker_color, opacity=0.98),
+            name=name,
+            customdata=hover_texts,
+            hovertemplate="%{customdata}<extra></extra>",
         )
-
-    end_label = "Return to Depot" if result["route_labels"] and result["route_labels"][-1] == "Depot (return)" else "End of service"
-    chips.append('<span class="route-arrow">→</span>')
-    chips.append(f'<span class="route-chip end">{end_label}</span>')
-
-    st.markdown(
-        f"""
-        <div class="route-band">
-            <div class="route-band-title">Route order</div>
-            <div class="route-flow">{''.join(chips)}</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    )
+    fig.add_trace(
+        go.Scattermapbox(
+            lat=lats,
+            lon=lons,
+            mode="text",
+            text=numbers,
+            textposition="middle center",
+            textfont=dict(size=max(14, marker_size - 8), color=text_color, family="Arial Black"),
+            hoverinfo="skip",
+            showlegend=False,
+        )
     )
 
 
@@ -482,23 +517,21 @@ def render_route_highlight(result: Dict) -> None:
 # Maps
 # -----------------------------------------------------------------------------
 
-def render_plant_map(active_rows: List[Dict], depot: Dict, plot_key: str) -> None:
-    fig = go.Figure()
-    center, zoom = build_map_view(active_rows, depot)
 
-    fig.add_trace(
-        go.Scattermapbox(
-            lat=[depot["lat"]],
-            lon=[depot["lon"]],
-            mode="markers+text",
-            marker=dict(size=24, color="#1d4ed8", opacity=0.98),
-            text=["D"],
-            textfont=dict(size=14, color="#ffffff", family="Arial Black"),
-            textposition="middle center",
-            name="Depot",
-            customdata=[f"<b>{depot['name']}</b><br>Depot"],
-            hovertemplate="%{customdata}<extra></extra>",
-        )
+def render_plant_map(active_rows: List[Dict], depot: Dict, chart_key: str) -> None:
+    fig = go.Figure()
+    points = [(depot["lat"], depot["lon"]) ] + [(r["lat"], r["lon"]) for r in active_rows]
+    center_lat, center_lon, zoom = map_view(points)
+
+    add_numbered_markers(
+        fig,
+        [depot["lat"]],
+        [depot["lon"]],
+        ["D"],
+        [f"<b>{depot['name']}</b><br>Depot"],
+        "Depot",
+        "#2563eb",
+        24,
     )
 
     if active_rows:
@@ -516,32 +549,31 @@ def render_plant_map(active_rows: List[Dict], depot: Dict, plot_key: str) -> Non
                     ]
                 )
             )
-
-        fig.add_trace(
-            go.Scattermapbox(
-                lat=[row["lat"] for row in active_rows],
-                lon=[row["lon"] for row in active_rows],
-                mode="markers+text",
-                marker=dict(size=28, color="#0f766e", opacity=0.98),
-                text=[str(row["id"]) for row in active_rows],
-                textfont=dict(size=15, color="#ffffff", family="Arial Black"),
-                textposition="middle center",
-                name="Plants",
-                customdata=hover_rows,
-                hovertemplate="%{customdata}<extra></extra>",
-            )
+        add_numbered_markers(
+            fig,
+            [row["lat"] for row in active_rows],
+            [row["lon"] for row in active_rows],
+            [str(row["id"]) for row in active_rows],
+            hover_rows,
+            "Plants",
+            "#0f766e",
+            24,
         )
 
     fig.update_layout(
-        mapbox=dict(style="carto-positron", center=center, zoom=zoom),
+        mapbox_style="open-street-map",
+        mapbox=dict(center=dict(lat=center_lat, lon=center_lon), zoom=zoom),
         margin=dict(l=0, r=0, t=0, b=0),
         height=560,
+        paper_bgcolor="#ffffff",
+        plot_bgcolor="#ffffff",
         legend=dict(orientation="h", yanchor="bottom", y=0.01, xanchor="left", x=0.01),
     )
-    st.plotly_chart(fig, use_container_width=True, key=plot_key)
+    st.plotly_chart(fig, use_container_width=True, key=chart_key)
 
 
-def render_solution_map(result: Dict, active_rows: List[Dict], depot: Dict, rank: int) -> None:
+
+def render_solution_map(result: Dict, active_rows: List[Dict], depot: Dict, chart_key: str) -> None:
     coord_map = {"Depot": (depot["lat"], depot["lon"]), depot["name"]: (depot["lat"], depot["lon"])}
     for row in active_rows:
         coord_map[row["name"]] = (row["lat"], row["lon"])
@@ -555,35 +587,19 @@ def render_solution_map(result: Dict, active_rows: List[Dict], depot: Dict, rank
             visit_order[label] = order
             order += 1
 
-    center, zoom = build_map_view(active_rows, depot)
+    points = [(depot["lat"], depot["lon"])] + [(row["lat"], row["lon"]) for row in active_rows]
+    center_lat, center_lon, zoom = map_view(points)
+
     fig = go.Figure()
-
-    route_coord_labels = [label for label in result["route_labels"] if label in coord_map]
-    if len(route_coord_labels) >= 2:
-        fig.add_trace(
-            go.Scattermapbox(
-                lat=[coord_map[label][0] for label in route_coord_labels],
-                lon=[coord_map[label][1] for label in route_coord_labels],
-                mode="lines",
-                line=dict(width=4, color="#2563eb"),
-                name="Route path",
-                hoverinfo="skip",
-            )
-        )
-
-    fig.add_trace(
-        go.Scattermapbox(
-            lat=[depot["lat"]],
-            lon=[depot["lon"]],
-            mode="markers+text",
-            marker=dict(size=26, color="#1d4ed8", opacity=0.98),
-            text=["D"],
-            textfont=dict(size=14, color="#ffffff", family="Arial Black"),
-            textposition="middle center",
-            name="Depot",
-            customdata=[f"<b>{depot['name']}</b><br>Starting depot"],
-            hovertemplate="%{customdata}<extra></extra>",
-        )
+    add_numbered_markers(
+        fig,
+        [depot["lat"]],
+        [depot["lon"]],
+        ["D"],
+        [f"<b>{depot['name']}</b><br>Starting depot"],
+        "Depot",
+        "#2563eb",
+        24,
     )
 
     visited_lat, visited_lon, visited_text, visited_hover = [], [], [], []
@@ -597,7 +613,7 @@ def render_solution_map(result: Dict, active_rows: List[Dict], depot: Dict, rank
         else:
             hover_lines.append("Not visited in this solution")
         if delivery:
-            late = delivery.get("Lateness (hr)", 0)
+            late = float(delivery.get("Lateness (hr)", 0.0))
             hover_lines.extend(
                 [
                     f"Arrival: {delivery['Arrival (hr)']} hr",
@@ -620,49 +636,26 @@ def render_solution_map(result: Dict, active_rows: List[Dict], depot: Dict, rank
             idle_hover.append(hover_text)
 
     if idle_lat:
-        fig.add_trace(
-            go.Scattermapbox(
-                lat=idle_lat,
-                lon=idle_lon,
-                mode="markers+text",
-                marker=dict(size=22, color="#f59e0b", opacity=0.97),
-                text=idle_text,
-                textfont=dict(size=13, color="#0f172a", family="Arial Black"),
-                textposition="middle center",
-                name="Unvisited",
-                customdata=idle_hover,
-                hovertemplate="%{customdata}<extra></extra>",
-            )
-        )
-
+        add_numbered_markers(fig, idle_lat, idle_lon, idle_text, idle_hover, "Unvisited", "#f59e0b", 22)
     if visited_lat:
-        fig.add_trace(
-            go.Scattermapbox(
-                lat=visited_lat,
-                lon=visited_lon,
-                mode="markers+text",
-                marker=dict(size=30, color="#ef4444", opacity=0.98),
-                text=visited_text,
-                textfont=dict(size=16, color="#ffffff", family="Arial Black"),
-                textposition="middle center",
-                name="Visit order",
-                customdata=visited_hover,
-                hovertemplate="%{customdata}<extra></extra>",
-            )
-        )
+        add_numbered_markers(fig, visited_lat, visited_lon, visited_text, visited_hover, "Visit order", "#ef4444", 24)
 
     fig.update_layout(
-        mapbox=dict(style="carto-positron", center=center, zoom=zoom),
+        mapbox_style="open-street-map",
+        mapbox=dict(center=dict(lat=center_lat, lon=center_lon), zoom=zoom),
         margin=dict(l=0, r=0, t=0, b=0),
         height=560,
+        paper_bgcolor="#ffffff",
+        plot_bgcolor="#ffffff",
         legend=dict(orientation="h", yanchor="bottom", y=0.01, xanchor="left", x=0.01),
     )
-    st.plotly_chart(fig, use_container_width=True, key=f"solution_map_{rank}")
+    st.plotly_chart(fig, use_container_width=True, key=chart_key)
 
 
 # -----------------------------------------------------------------------------
 # Results
 # -----------------------------------------------------------------------------
+
 
 def render_results(multi: Dict, active_rows: List[Dict], depot: Dict) -> None:
     if isinstance(multi, str):
@@ -699,8 +692,9 @@ def render_results(multi: Dict, active_rows: List[Dict], depot: Dict) -> None:
                 render_one_solution(solution, active_rows, depot, rank=solution["solution_rank"])
 
 
+
 def render_one_solution(result: Dict, active_rows: List[Dict], depot: Dict, rank: int = 1) -> None:
-    on_time = sum(1 for delivery in result["deliveries"] if delivery["On Time"])
+    on_time = sum(1 for d in result["deliveries"] if d["On Time"])
     total_plants = len(result["deliveries"])
     late_count = total_plants - on_time
 
@@ -709,95 +703,49 @@ def render_one_solution(result: Dict, active_rows: List[Dict], depot: Dict, rank
     c2.metric("Voyage time", f"{result['voyage_time']:.2f} hr")
     c3.metric("On-time deliveries", f"{on_time} / {total_plants}")
     if late_count > 0:
-        c4.metric(
-            "Lateness penalty",
-            f"${result['lateness_penalty']:,.0f}",
-            delta=f"{late_count} plant(s) late",
-            delta_color="inverse",
-        )
+        c4.metric("Lateness penalty", f"${result['lateness_penalty']:,.0f}", delta=f"{late_count} plant(s) late", delta_color="inverse")
     else:
         c4.metric("Lateness penalty", "$0", delta="All on time", delta_color="normal")
 
-    render_route_highlight(result)
+    render_route_band(result["route_labels"])
 
     tab1, tab2, tab3, tab4 = st.tabs(["Map", "Deliveries", "Costs", "Technical details"])
 
     with tab1:
         info_panel(
             "How to read the route map",
-            "Blue line = selected sailing path. Blue D = depot. Red circles = visited plants, and the number inside each circle is the route order.",
+            "Blue D = depot. Red numbered circles = visited plants. Yellow numbered circles = active plants not visited in this solution. The number inside each circle is the route order. No lines are drawn between plants.",
         )
-        render_solution_map(result, active_rows, depot, rank=rank)
+        render_solution_map(result, active_rows, depot, chart_key=f"solution-map-{rank}")
 
     with tab2:
         df = pd.DataFrame(result["deliveries"])
         if not df.empty:
-            df["Delivered (T)"] = pd.to_numeric(df["Delivered (T)"], errors="coerce").fillna(0)
-            df["Arrival (hr)"] = pd.to_numeric(df["Arrival (hr)"], errors="coerce").fillna(0)
-            df["Eff. Deadline (hr)"] = pd.to_numeric(df["Eff. Deadline (hr)"], errors="coerce").fillna(0)
+            bar_df = df[["Plant", "Delivered (T)"]].copy()
+            bar_df["Delivered (T)"] = pd.to_numeric(bar_df["Delivered (T)"], errors="coerce").fillna(0)
 
             chart_left, chart_right = st.columns(2)
-
             with chart_left:
-                delivery_bar = go.Figure(
-                    data=[
-                        go.Bar(
-                            x=df["Plant"],
-                            y=df["Delivered (T)"],
-                            text=df["Delivered (T)"].round(1),
-                            textposition="outside",
-                            name="Delivered",
-                        )
-                    ]
+                bar_fig = go.Figure(
+                    data=[go.Bar(x=bar_df["Plant"], y=bar_df["Delivered (T)"], text=bar_df["Delivered (T)"], textposition="outside")]
                 )
-                delivery_bar.update_layout(
-                    title="Delivered quantity by plant",
-                    xaxis_title="Plant",
-                    yaxis_title="Delivered (T)",
-                )
-                colorize_figure(delivery_bar)
-                st.plotly_chart(delivery_bar, use_container_width=True, key=f"delivery_bar_{rank}")
-
+                bar_fig.update_layout(title="Delivered quantity by plant", xaxis_title="Plant", yaxis_title="Delivered (T)")
+                st.plotly_chart(bar_fig, use_container_width=True, key=f"delivery-bar-{rank}")
             with chart_right:
-                delivery_share = df[df["Delivered (T)"] > 0][["Plant", "Delivered (T)"]]
-                if not delivery_share.empty:
-                    delivery_pie = go.Figure(
-                        data=[
-                            go.Pie(
-                                labels=delivery_share["Plant"],
-                                values=delivery_share["Delivered (T)"],
-                                hole=0.42,
-                                textinfo="label+percent",
-                            )
-                        ]
-                    )
-                    delivery_pie.update_layout(title="Delivery share")
-                    colorize_figure(delivery_pie)
-                    st.plotly_chart(delivery_pie, use_container_width=True, key=f"delivery_pie_{rank}")
+                pie_source = bar_df[bar_df["Delivered (T)"] > 0]
+                if pie_source.empty:
+                    st.info("No positive deliveries to show in pie chart.")
+                else:
+                    pie_fig = go.Figure(data=[go.Pie(labels=pie_source["Plant"], values=pie_source["Delivered (T)"], hole=0.35)])
+                    pie_fig.update_layout(title="Delivery share by plant")
+                    st.plotly_chart(pie_fig, use_container_width=True, key=f"delivery-pie-{rank}")
 
+            timing_df = df[["Plant", "Arrival (hr)", "Eff. Deadline (hr)"]].copy()
             timing_fig = go.Figure()
-            timing_fig.add_trace(
-                go.Bar(
-                    x=df["Plant"],
-                    y=df["Arrival (hr)"],
-                    name="Arrival",
-                )
-            )
-            timing_fig.add_trace(
-                go.Bar(
-                    x=df["Plant"],
-                    y=df["Eff. Deadline (hr)"],
-                    name="Deadline",
-                )
-            )
-            timing_fig.update_layout(
-                title="Arrival vs deadline",
-                xaxis_title="Plant",
-                yaxis_title="Hours",
-                barmode="group",
-            )
-            colorize_figure(timing_fig)
-            st.plotly_chart(timing_fig, use_container_width=True, key=f"delivery_timing_{rank}")
+            timing_fig.add_trace(go.Bar(x=timing_df["Plant"], y=timing_df["Arrival (hr)"], name="Arrival (hr)"))
+            timing_fig.add_trace(go.Scatter(x=timing_df["Plant"], y=timing_df["Eff. Deadline (hr)"], mode="lines+markers", name="Deadline (hr)"))
+            timing_fig.update_layout(title="Arrival vs deadline", xaxis_title="Plant", yaxis_title="Hours")
+            st.plotly_chart(timing_fig, use_container_width=True, key=f"delivery-timing-{rank}")
 
         def highlight_late(row: pd.Series):
             if not row.get("On Time", True):
@@ -824,43 +772,17 @@ def render_one_solution(result: Dict, active_rows: List[Dict], depot: Dict, rank
 
         cost_left, cost_right = st.columns(2)
         with cost_left:
-            cost_bar = go.Figure(
-                data=[
-                    go.Bar(
-                        x=cost_df["Component"],
-                        y=cost_df["Value ($)"],
-                        text=cost_df["Value ($)"].round(2),
-                        textposition="outside",
-                        name="Cost",
-                    )
-                ]
-            )
+            cost_bar = go.Figure(data=[go.Bar(x=cost_df["Component"], y=cost_df["Value ($)"], text=cost_df["Value ($)"].round(2), textposition="outside")])
             cost_bar.update_layout(title="Cost breakdown", xaxis_title="Component", yaxis_title="Cost ($)")
-            colorize_figure(cost_bar)
-            st.plotly_chart(cost_bar, use_container_width=True, key=f"cost_bar_{rank}")
-
+            st.plotly_chart(cost_bar, use_container_width=True, key=f"cost-bar-{rank}")
         with cost_right:
-            positive_costs = cost_df[cost_df["Value ($)"] > 0]
-            if not positive_costs.empty:
-                cost_pie = go.Figure(
-                    data=[
-                        go.Pie(
-                            labels=positive_costs["Component"],
-                            values=positive_costs["Value ($)"],
-                            hole=0.42,
-                            textinfo="label+percent",
-                        )
-                    ]
-                )
+            pie_costs = cost_df[cost_df["Value ($)"] > 0]
+            if pie_costs.empty:
+                st.info("No positive cost components to show in pie chart.")
+            else:
+                cost_pie = go.Figure(data=[go.Pie(labels=pie_costs["Component"], values=pie_costs["Value ($)"], hole=0.35)])
                 cost_pie.update_layout(title="Cost share")
-                colorize_figure(cost_pie)
-                st.plotly_chart(cost_pie, use_container_width=True, key=f"cost_pie_{rank}")
-
-        max_row = cost_df.sort_values("Value ($)", ascending=False).iloc[0]
-        info_panel(
-            "Largest cost driver",
-            f"The biggest component in this solution is {max_row['Component']} with ${max_row['Value ($)']:,.2f}.",
-        )
+                st.plotly_chart(cost_pie, use_container_width=True, key=f"cost-pie-{rank}")
 
         total_row = pd.DataFrame([{"Component": "TOTAL", "Value ($)": round(result["total_cost"], 2)}])
         st.dataframe(pd.concat([cost_df, total_row], ignore_index=True), use_container_width=True, hide_index=True)
@@ -897,9 +819,13 @@ def render_one_solution(result: Dict, active_rows: List[Dict], depot: Dict, rank
 # Page sections
 # -----------------------------------------------------------------------------
 
+
 def render_sidebar() -> None:
     st.sidebar.markdown("## ⚓ Maritime DSS")
-    st.sidebar.markdown('<div class="nav-note">Simple navigation for setup, optimization, and plant monitoring.</div>', unsafe_allow_html=True)
+    st.sidebar.markdown(
+        '<div class="nav-note">Simple navigation for setup, optimization, and plant monitoring.</div>',
+        unsafe_allow_html=True,
+    )
     current_index = MENU_ITEMS.index(st.session_state.nav_page)
     selected = st.sidebar.radio("Main menu", MENU_ITEMS, index=current_index)
     if selected != st.session_state.nav_page:
@@ -915,6 +841,7 @@ def render_sidebar() -> None:
     st.sidebar.caption("Use Home for quick access, Optimizer for setup and results, and Plant Map for the network overview.")
 
 
+
 def render_header() -> None:
     st.markdown(
         f"""
@@ -925,6 +852,7 @@ def render_header() -> None:
         """,
         unsafe_allow_html=True,
     )
+
 
 
 def render_home() -> None:
@@ -946,9 +874,8 @@ def render_home() -> None:
     with left:
         info_panel(
             "How to use",
-            "Start from the optimizer to choose active plants and vessel inputs. Then run the model and check the route map, deliveries, and cost analysis.",
+            "Start from the optimizer to choose active plants and vessel inputs. Then run the model and check the route order, map, deliveries, and cost analysis.",
         )
-
         button_col1, button_col2 = st.columns(2)
         with button_col1:
             if st.button("Open optimizer", type="primary", use_container_width=True):
@@ -974,7 +901,8 @@ def render_home() -> None:
 
     with right:
         st.markdown("### Active plant map")
-        render_plant_map(active_rows, FIXED_SCENARIO["depot"], plot_key="home_plant_map")
+        render_plant_map(active_rows, FIXED_SCENARIO["depot"], chart_key="home-plant-map")
+
 
 
 def render_plant_map_page() -> None:
@@ -986,7 +914,7 @@ def render_plant_map_page() -> None:
     with left:
         info_panel(
             "Map meaning",
-            "Blue marker = depot. Green numbered markers = active plants. The number inside each marker stays visible because the map now zooms to the plant area instead of the full world view.",
+            "Blue D = depot. Green numbered markers = active plants. The number inside each marker is the plant number used for easier reference. No lines are drawn between plants.",
         )
         st.markdown("### Plant summary")
         table_df = pd.DataFrame(active_rows if active_rows else [])
@@ -999,7 +927,8 @@ def render_plant_map_page() -> None:
 
     with right:
         st.markdown("### Network map")
-        render_plant_map(active_rows, depot, plot_key="network_plant_map")
+        render_plant_map(active_rows, depot, chart_key="page-plant-map")
+
 
 
 def render_optimizer() -> None:
@@ -1017,45 +946,22 @@ def render_optimizer() -> None:
                 "Plant setup",
                 "Turn plants on or off, then adjust capacity, stock, consumption, and deadline values. Keeping only relevant plants makes the scenario easier to read.",
             )
-
             columns = st.columns(2)
             for idx, plant in enumerate(st.session_state.fixed_plants):
                 with columns[idx % 2]:
                     with st.container(border=True):
                         toggle_col, title_col = st.columns([0.8, 1.2])
                         with toggle_col:
-                            plant["enabled"] = st.toggle(
-                                f"Use {plant['name']}",
-                                value=plant["enabled"],
-                                key=f"enabled_{idx}",
-                            )
+                            plant["enabled"] = st.toggle(f"Use {plant['name']}", value=plant["enabled"], key=f"enabled_{idx}")
                         with title_col:
                             st.markdown(f"**{plant['name']}**")
                             st.caption(f"Lat {plant['lat']:.4f} | Lon {plant['lon']:.4f}")
 
                         c1, c2 = st.columns(2)
-                        plant["cap"] = c1.number_input(
-                            f"Capacity - {plant['name']}",
-                            min_value=0.0,
-                            value=float(plant["cap"]),
-                            step=10.0,
-                            key=f"cap_{idx}",
-                        )
-                        plant["init_stock"] = c2.number_input(
-                            f"Initial stock - {plant['name']}",
-                            min_value=0.0,
-                            value=float(plant["init_stock"]),
-                            step=10.0,
-                            key=f"init_{idx}",
-                        )
+                        plant["cap"] = c1.number_input(f"Capacity - {plant['name']}", min_value=0.0, value=float(plant["cap"]), step=10.0, key=f"cap_{idx}")
+                        plant["init_stock"] = c2.number_input(f"Initial stock - {plant['name']}", min_value=0.0, value=float(plant["init_stock"]), step=10.0, key=f"init_{idx}")
                         c3, c4 = st.columns(2)
-                        plant["cons_rate"] = c3.number_input(
-                            f"Consumption - {plant['name']}",
-                            min_value=0.01,
-                            value=float(plant["cons_rate"]),
-                            step=0.1,
-                            key=f"cons_{idx}",
-                        )
+                        plant["cons_rate"] = c3.number_input(f"Consumption - {plant['name']}", min_value=0.01, value=float(plant["cons_rate"]), step=0.1, key=f"cons_{idx}")
                         plant["deadline"] = c4.number_input(
                             f"Deadline - {plant['name']}",
                             min_value=0.1,
@@ -1100,8 +1006,7 @@ def render_optimizer() -> None:
                 speed=speed,
             )
 
-            show_summary = st.container(border=True)
-            with show_summary:
+            with st.container(border=True):
                 st.markdown("#### Quick summary")
                 a, b, c, d = st.columns(4)
                 a.metric("Active plants", len(active_rows))
@@ -1113,7 +1018,6 @@ def render_optimizer() -> None:
                 plants = make_plants(active_rows)
                 dist = compute_distance_matrix(depot["lat"], depot["lon"], active_rows)
                 diagnostics = quick_diagnostics(plants, ship, dist, return_to_depot=return_to_depot)
-
                 for warning in diagnostics.get("warnings", []):
                     st.warning(warning)
                 for issue in diagnostics.get("issues", []):
@@ -1121,14 +1025,7 @@ def render_optimizer() -> None:
 
                 if st.button("Run optimization", type="primary", use_container_width=True):
                     with st.spinner("Solving..."):
-                        result = run_solver(
-                            plants,
-                            ship,
-                            dist,
-                            penalty=penalty,
-                            return_to_depot=return_to_depot,
-                            top_n=int(top_n),
-                        )
+                        result = run_solver(plants, ship, dist, penalty=penalty, return_to_depot=return_to_depot, top_n=int(top_n))
                     st.session_state.last_result = result
                     st.session_state.last_inputs = {"active_rows": active_rows, "depot": depot}
                     st.success("Optimization complete. Open the Results tab.")
@@ -1143,10 +1040,7 @@ def render_optimizer() -> None:
     with results_tab:
         st.markdown("### Optimization results")
         if st.session_state.last_result is None:
-            info_panel(
-                "No result yet",
-                "Run the model from the Scenario setup tab to view optimization results here.",
-            )
+            info_panel("No result yet", "Run the model from the Scenario setup tab to view optimization results here.")
         else:
             render_results(
                 st.session_state.last_result,
@@ -1158,6 +1052,7 @@ def render_optimizer() -> None:
 # -----------------------------------------------------------------------------
 # Session state
 # -----------------------------------------------------------------------------
+
 
 if "fixed_plants" not in st.session_state:
     st.session_state.fixed_plants = [dict(item, enabled=True) for item in FIXED_SCENARIO["plants"]]
@@ -1172,6 +1067,7 @@ if "nav_page" not in st.session_state:
 # -----------------------------------------------------------------------------
 # App shell
 # -----------------------------------------------------------------------------
+
 
 render_sidebar()
 
